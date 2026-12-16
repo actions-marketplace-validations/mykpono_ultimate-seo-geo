@@ -6,7 +6,7 @@ Each major automated check has a **script** you can run alone (usually with `--j
 
 | Audit area | SKILL § | Script | CLI example |
 |------------|---------|--------|-------------|
-| Full bundled report | §2, §21 | `generate_report.py` | `python scripts/generate_report.py https://example.com -o report.html` |
+| Full bundled report | §2, §21 | `generate_report.py` | `python scripts/generate_report.py https://example.com` (writes `example-com-seo-report.html`) |
 | Short view of any one script's output (full output saved to a file) | §21 | `brief.py` | `python scripts/brief.py internal_links.py https://example.com --json` |
 | CI gate on the full report (JSON summary, exit codes) | §21, §22 | `generate_report.py` | `python scripts/generate_report.py URL --format none --json summary.json --fail-under 70 --fail-on critical` |
 | Guard on fixes that noindex, delete, redirect, consolidate or disallow pages: held for a decision when a page is in paid or live use or has search clicks | §2 | `generate_report.py` | `python scripts/generate_report.py URL --live-pages ga4-paid-landing-pages.csv --gsc-pages Pages.csv --json summary.json` (each finding's `guard`: blocked, check, clear or unchecked) |
@@ -41,6 +41,7 @@ Each major automated check has a **script** you can run alone (usually with `--j
 | Entity links · about/mentions | §5 | `page_entities.py` | `python scripts/page_entities.py URL --json` |
 | Sampled pages: headings, alt, JSON-LD vs page | §2 | `page_sample.py` | `python scripts/page_sample.py URL --graph graph.json --json` |
 | Citability and structure (prose walls, paragraph length, headings, lead; article pages) | §3 | `citability_checker.py` | `python scripts/citability_checker.py --url URL --json` (or a saved HTML file) |
+| Decision content on category, product, comparison and best-of pages (named picks, how to choose, pros and cons, who it suits; English; display-only) | §3, §24 | `decision_content.py` | `python scripts/decision_content.py URL --json` (`--file page.html --type category` for a saved page) |
 | Link equity / graph / orphans (complete crawls only; otherwise `inconclusive`) | §9, §11 | `link_profile.py` | `python scripts/link_profile.py URL --json` |
 | Hreflang | §14 | `hreflang_checker.py` | `python scripts/hreflang_checker.py URL --json` |
 | Near-duplicate / thin + canonical | §6, §11 | `duplicate_content.py` | `python scripts/duplicate_content.py URL --json` |
@@ -91,7 +92,7 @@ Each major automated check has a **script** you can run alone (usually with `--j
 | `requirements-check.py` | Preflight: verify `requests` + `beautifulsoup4` (`python scripts/requirements-check.py --json`) |
 | `site_mapper.py` | URL discovery via sitemap + BFS crawl (`python scripts/site_mapper.py URL --max-pages 100 --json`) |
 | `site_graph.py` | One crawl, saved for reuse: sitemap with `lastmod`, BFS link graph, every link tagged with its page region (header / nav / footer / breadcrumb / aside / main), URL decomposition, and an explicit `crawl.complete` / `sitemap.complete` verdict (`python scripts/site_graph.py URL --max-pages 100 --depth 3 --out site_graph.json`) |
-| `render_report.py` | Render the client report, one `report.html` (summary, audit, strategy, plan, folded appendix), from a report source; folds in `generate_report.py --json`, `site_graph.py` and the structure-check outputs (`python scripts/render_report.py source.json --out reports/ --summary summary.json --graph site_graph.json --structure structure/`); `--catalogue components.html` writes the component catalogue |
+| `render_report.py` | Render the client report, one `<site>-report.html` (summary, audit, strategy, plan, folded appendix), from a report source; folds in `generate_report.py --json`, `site_graph.py` and the structure-check outputs (`python scripts/render_report.py source.json --out reports/ --summary example-com-summary.json --graph site_graph.json --structure structure/`); `--catalogue components.html` writes the component catalogue |
 | `report_data_lint.py` | Lint a report source against `references/report-template/report-template.md` § 10: fields and scales, orphan IDs, blocked-by cycles, display-only never scored, absence claims only from a complete inventory (`python scripts/report_data_lint.py source.json --json`) |
 | `crawl_adapter.py` | Pluggable fetch backend (urllib / Firecrawl / Playwright) — called internally by other scripts |
 | `backlink_analyzer.py` | 7-section backlink report from CSV exports (Ahrefs, Moz, Semrush) or built-in sample data (`python scripts/backlink_analyzer.py --source csv --input links.csv --json`) |
