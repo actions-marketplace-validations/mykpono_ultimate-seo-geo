@@ -1,5 +1,195 @@
 # Changelog
 
+## [1.41.0] - 2026-12-18
+
+Google Search releases from November and December 2026, part 4: smaller checks and reference
+updates. Checked against Google's sitemap, preferred sources, explicit content, QAPage and common
+crawlers pages and its October 30, 2026 blog post.
+
+### Added
+- **`sitemap_checker.py --lastmod`** flags a `<lastmod>` that gives a time with no time-zone offset:
+  Google treats it as invalid. Every run flags curly quotes inside the sitemap's tags (the XML
+  declaration, `xmlns`), which break XML parsing.
+- **`ai_bot_access.py`** also requests the page as Googlebot (skip with `--no-googlebot`). A refusal
+  is reported as a lead for Search Console's URL Inspection, not as proof, because a firewall that
+  verifies Googlebot by IP should refuse this request. It does not count against the AI crawler score.
+
+### Changed
+- **`preferred_sources_checker.py`** follows Google's rename to Favorites (December 1, 2026): it
+  detects `google-favorites-btn` and its `data-label` (default, source, creator), reads both the
+  `/preferences/favorites` and `/preferences/source` deeplinks, recommends the current markup, and
+  notes the older attribute as still working.
+- `ai-search-geo.md`: the preferred sources section uses the Favorites markup and deeplink.
+- `eeat-framework.md`: the December 10, 2026 Quality Rater Guidelines (a minor update; Google says
+  rating guidance is unchanged).
+- `google-ai-controls.md`: how Google will read the shared `__usage_ai-training` token.
+- `schema-types.md`: QAPage `answerCount` (required) and `upvoteCount` (recommended); VideoObject
+  notes that Googlebot must be able to fetch video files on explicit-video sites.
+
+## [1.40.0] - 2026-12-18
+
+Google Search releases from November and December 2026, part 3: newer Search Console and GA4
+data sources. Checked against Google's Search Analytics API reference, its "identify Google Search
+traffic" page and GA4's default channel group page.
+
+### Added
+- **`gsc_query.py --by-search-type`**: window totals for every search type (web, image, video, news,
+  discover, googleNews, webMultimodal), with the generative AI subset for web, webMultimodal and
+  discover from May 18, 2026. Each type is reported apart and never summed. webMultimodal covers
+  Google Lens, Circle to Search and image uploads.
+- **`gsc_query.py --countries` / `--devices`**: the API's `filterLists` (added November 2026), exact
+  ISO alpha-3 country codes and desktop, mobile, tablet. Rows and totals use the same filter group,
+  together with `--query`. Google allows lists for these two dimensions only.
+- **Platform properties** (`sc-creator-profile:`, API support from December 9, 2026): recognised as
+  `property_type: platform`, with a note that the figures are a social profile's, start on the day it
+  was verified, and never add to a website's.
+- **`ga4_report.py --google-ai-uk`**: sessions that landed with `googsrc=ai-uk` (UK clicks from AI
+  Overviews, AI Mode and Discover's AI features, from December 1, 2026), per landing page with the
+  query string removed. It says that this is UK-only and a part of the total.
+
+### Changed
+- **`ga4_report.py --ai-referrals`** also counts GA4's own AI Assistant channel (medium
+  `ai-assistant`), names an unlisted assistant by its host, adds Grok, and says that GA4 counts Google's
+  AI Overviews and AI Mode as Organic Search.
+
+## [1.39.0] - 2026-12-18
+
+Google Search releases from November and December 2026, part 2: dated events that move Search
+Console numbers without moving rankings.
+
+### Added
+- **`gsc_events.py`**: one dated list of Google ranking updates (Search Status Dashboard) and
+  Search Console measurement changes (data anomalies page and tested reports), each with the
+  slice it touches, the metrics it moves, and whether Google confirmed it. `--near DATE` lists
+  what could explain a step. Entries include the December 5, 2026 branded reclassification, the
+  generative AI and Discover logging errors, the FAQ rich result retirement, the impressions
+  logging fix, the December 16, 2026 desktop sign-in cap (reported, not Google-confirmed) and
+  bot clicks counted from about October 31, 2026 (reported).
+- **`gsc_insights.py --change-points`** attaches the events within 3 days of each step
+  (`known_events`), only those that touch total traffic. A measurement change counts near its
+  start or end, not every day of a long logging error.
+
+### Changed
+- **Clicks-drop finding:** a step on a Google-logged measurement change that touched clicks
+  becomes a low-severity measurement finding (check GA4 for the same days first); a step inside
+  a ranking update says so and when to compare; reported events are listed as leads.
+- **Branded split:** windows that straddle December 5, 2026 are marked not comparable, and the
+  non-branded decline finding drops to "Possible" confidence.
+- `analytics-reporting.md` and procedure 10 point to the events list; the rank-tracking notes say
+  desktop positions past 30 are missing data from December 16, 2026.
+
+## [1.38.0] - 2026-12-18
+
+Google Search releases from November and December 2026, part 1: what the skill had wrong.
+
+### Added
+- **`gsc_query.py --generative-ai`** reads clicks, impressions and CTR from AI Overviews, AI Mode
+  and Discover's AI features through the Search Analytics API (`scope=generativeAi`, added by
+  Google on December 9, 2026; data from May 18, 2026). It refuses what the API does not return
+  (a query breakdown, a query filter, search types other than web, webMultimodal and discover),
+  warns when the window starts before May 18, 2026, reports no position for these rows, and says
+  that no rows means no data, not zero visibility. Totals use the same scope.
+- **`gsc_query.py --search-type`** (web, image, video, news, discover, googleNews, webMultimodal).
+
+### Fixed
+- **The skill said Search Console's generative AI data had no API and called any API figure
+  fabricated.** Since December 1, 2026 the reports carry clicks and CTR, and since December 9 the
+  API serves them. `gsc_ai_import.py` (now the fallback for a CSV export without a sign-in) reads
+  the clicks column, recomputes CTR, and says when an export predates clicks.
+  `analytics-reporting.md`, `ai-search-geo.md`, procedure 21 and the script matrix are rewritten to
+  match, with the Insights report's AI query groups and impression share bands.
+- **Ranking update history** (`analytics-reporting.md`, `technical-checklist.md`): the December
+  2026 core update ran December 2 to 18 (Google confirmed the start only on December 16), the
+  December 2026 spam update ran December 8 to 9 inside it, and the January 2027 core update is
+  pre-announced (freshness, longer and more complex questions). The feedback hashtag example now
+  uses Google's format, and the guide says when a post-update window can first be read.
+- **Listicle citation share** (`ai-search-geo.md`): the content-type share table is labelled as an
+  unsourced estimate, and the listicle row records that AI Overviews cite far fewer self-promotional
+  vendor listicles (DataForSEO data, confirmed by Google's Rajan Patel, December 2026).
+
+## [1.37.2] - 2026-12-18
+
+A GEO / AEO playbook: new guidance, no script or score changes. Numbered 1.37.2 because
+1.37.0 (decision content) and 1.37.1 (live-audit fixes) shipped first.
+
+### Added
+- **`references/geo-aeo-playbook.md`**: one place for field methods around AI search, in five
+  sections (queries and regexes, prompts, processes, tactics, source log). Every entry is marked
+  `Tested` (run here, result noted) or `Reported` (a practitioner's claim, not to be presented as
+  fact). Entries near the spam-policy line (§ 19 rule 10c) carry a boundary note. First entries:
+  - Two Search Console query regexes for real buyer questions (queries of seven or more words;
+    queries that start with a question word), with notes from a live run. Queries of 12+ words
+    are read as agent searches, as `gsc_insights.py` already treats them.
+  - Bing Webmaster AI Performance queries, customer emails and competitor reviews as question
+    sources; five brand-check prompts.
+  - Processes: a citation map (questions → runs → cited pages by type → monthly re-run),
+    correcting what engines say about the brand, and a striking-distance page-gap comparison
+    against the top 3 ranking pages.
+  - The file is read on demand from §3 step 8, §7 and the sampling method in `ai-search-geo.md`,
+    so the GEO route stays inside its context budget.
+- `link-building.md`: Bing Webmaster Tools Backlinks and the Ahrefs free backlink checker as free
+  backlink sources next to CommonCrawl.
+- `keyword-strategy.md`: Google Trends named as the source for the Trend Direction factor.
+- `optional-extensions-mcp.md`: Jina Reader as a no-key way to read a public page as Markdown.
+- Playbook process R4: running Lighthouse's Agentic Browsing check on the templates an agent would
+  use (forms, booking, pricing, checkout), accessibility-tree fixes first, WebMCP and ARD as
+  optional experiments.
+
+### Changed
+- **`technical-checklist.md` → Lighthouse:** brought up to Lighthouse 13.9.0 (was 13.4.0). New
+  Agentic Browsing section listing the seven audits in the 13.9.0 source
+  (`agent-accessibility-tree`, three WebMCP audits, CLS, `llms-txt`, `ard-schema`), the Chrome 150
+  and origin-trial requirements, and how to report it (accessibility and CLS fixes now; WebMCP,
+  ARD and llms.txt as emerging, never as ranking factors). The per-audit table, with the 33
+  accessibility checks reused and where Lighthouse looks for an ARD manifest, is in playbook R4,
+  so the Technical route stays inside its context budget.
+- **WebMCP audit ids corrected:** `registered-webmcp-tools` → `webmcp-registered-tools`,
+  `forms-missing-declarative-webmcp` → `webmcp-form-coverage`.
+
+## [1.37.1] - 2026-12-16
+
+The skill answers even when it cannot open its own files, and writes a High-Risk file the user asked for.
+
+### Fixed
+- **No more replies that stop at "I'll start by reading…".** With no file or shell access (a plain chat,
+  an API call), the skill tried to open its procedure files and ended there with no answer. On the
+  SEO-GEO benchmark's 15 advice questions, 11 of 45 replies were like this and scored 0. `SKILL.md`
+  and `AGENTS.md` now say a file read or script is a step, never the answer: without them, answer in
+  full from knowledge and say in one line that nothing was measured.
+- **A robots.txt the user asks for is written, not withheld.** The High-Risk gate held back every
+  robots.txt, redirect map, noindex, canonical or hreflang file until the user confirmed, even when
+  the user had asked for exactly that file. A request for the file is now the confirmation: the
+  skill lists the consequences, then outputs it. Changes the skill proposes still need a yes first.
+  Updated in `SKILL.md`, `AGENTS.md`, procedure 02 and quality gate 11.
+- **Sitemaps where only some URLs have `<lastmod>` are flagged.** `sitemap_checker.py --lastmod`
+  spoke up only when no URL had one. On a live site, 86 of 120 URLs had none, the homepage among
+  them, and the audit said nothing. It now reports a warning when at least 20% of URLs lack it,
+  homepage first in the examples.
+- **Long titles and descriptions on sampled pages.** `page_sample.py` now flags titles over 60
+  characters and meta descriptions over 160 on every sampled page, not only the homepage.
+- **More checks on the sampled pages**, each one something plain Claude found on a live site and the
+  scripts did not look for. `page_sample.py` now reports:
+  - two Article, BlogPosting, NewsArticle, Product, Recipe or Event JSON-LD blocks on one page, as
+    medium when they disagree (one live site had two Article blocks with different dates and images);
+  - relative URLs in JSON-LD `image`, `logo`, `url`, `thumbnailUrl` or `contentUrl`;
+  - a missing meta description, and `og:url` that differs from the canonical;
+  - one `dateModified` day on 80% or more of the sampled pages (a bulk reset: 8 of 8 on one site);
+  - the same main text at two URLs that each canonicalise to themselves, from the crawl;
+  - a favicon that does not load, at the URL the homepage declares (or `/favicon.ico` when none).
+- **Every host variant is followed.** `redirect_checker.py --host-variants` (run by `generate_report.py`)
+  follows the other three of http/https × www/apex. One that lands on another site or an error page is
+  high, one that serves a second copy without redirecting is medium, and a `www` name that does not
+  answer is low. On a live site, `www.` 302'd to a parked page that answered 404; no check looked.
+- **Numbered copies in the sitemap.** `sitemap_checker.py --structure` flags a listed URL whose slug is
+  another listed slug plus `-2` to `-9` or `-copy` (`/post/` and `/post-2/`), the usual sign of a
+  duplicated post that went live twice.
+
+### Changed
+- **The digest ends with how to write the audit.** A new `## Writing the audit` section: number only
+  problems confirmed on the site, list info items, open questions and unmeasured checks once under
+  "Not checked", name pages and values, and order by effect. When the scripts find fewer than four
+  problems, it says to read more pages instead of padding the list. In live-site A/B runs the skill's
+  write-up lost to plain Claude's for doing exactly that. Procedure 02 gains a matching pre-delivery check.
 ## [1.37.0] - 2026-12-16
 
 Decision content on commercial pages. Minor per D-020: a guidance refresh and one new script.

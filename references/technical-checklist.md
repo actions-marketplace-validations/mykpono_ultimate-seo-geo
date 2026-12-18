@@ -1,4 +1,4 @@
-<!-- Updated: 2026-08-11 | Review: 2027-02-11 -->
+<!-- Updated: 2026-12-18 | Review: 2027-03-18 -->
 
 # Technical SEO Checklist
 ## Updated: August 2026
@@ -375,28 +375,37 @@ IndexNow notifies **Bing, Yandex, Naver, and Seznam** of URL updates — enablin
 
 ---
 
-## Lighthouse 13.4.0 (June 2026)
+## Lighthouse 13.9.0 (December 2026)
 
-Lighthouse 13.4.0 is the latest stable version as of August 2026. Key changes:
-- **Agentic Browsing** category added in 13.2.0, enabled by default in 13.3.0, disabled in PSI REST API in 13.4.0. Reports as a fractional pass-ratio, not a 0-100 score.
+Lighthouse 13.9.0 (released December 17, 2026) is the latest stable version. Key changes:
+- **Agentic Browsing** category: added in 13.2.0, default from 13.3.0. See below.
 - Insight-based audits (introduced in 13.0, October 2025) provide contextual recommendations rather than just pass/fail.
-- When referencing Lighthouse version in audits, use 13.4.0 as the current stable.
+- Cite 13.9.0 as current stable after checking `npm view lighthouse version`; minor releases come about weekly.
+
+### Agentic Browsing category
+
+Checks whether an AI agent can read and operate the page (forms, booking, checkout); separate from agents *searching*, where normal SEO applies. Experimental and unbenchmarked: a pass ratio (e.g. 4/7), not a 0–100 score. Needs Chrome 150+ (DevTools → Lighthouse → Agentic Browsing); WebMCP audits also need the origin trial. Off in the PSI API since 13.4.0 (not rechecked), so `pagespeed.py` does not collect it.
+
+Audits in 13.9.0: `agent-accessibility-tree` (33 accessibility checks: names on buttons, links and fields, valid ARIA, `document-title`), `webmcp-registered-tools`, `webmcp-form-coverage`, `webmcp-schema-validity`, `cumulative-layout-shift`, `llms-txt`, `ard-schema` (Agentic Resource Discovery manifest, `/.well-known/ai-catalog.json`). Report accessibility-tree and CLS failures as real fixes; WebMCP, ARD and llms.txt as emerging, never as ranking factors. Procedure and detail: `geo-aeo-playbook.md` → R4.
 
 ## Google Core Updates (2026)
 
-- **December 2026 Core Update**: Pre-announced on the Search Status Dashboard on November 24, 2026 and scheduled for December; not released as of 2026-11-30. Google says it covers how its systems understand and rank relevant content, including for longer and more complex questions, and personalized results. Check its status before citing it.
+- **January 2027 Core Update**: Pre-announced December 16, 2026, scheduled for January 2027; Google says it improves how its systems evaluate content, including freshness, especially for longer, more complex questions.
+- **December 2026 Core Update**: Rolled out December 2 to December 18, 2026 (pre-announced November 24; Google confirmed the start only on December 16). Covers how its systems understand and rank relevant content, including longer and more complex questions, and personalized results. The December 2026 spam update (December 8 to 9) ran inside it. Dates and later updates: `references/analytics-reporting.md` → Algorithm Update Response Protocol.
 - **November 2026 Core Update**: November 10 to about November 24, 2026 (dashboard duration 13 days 20 hours).
 - **May 2026 Core Update**: Rolled out May 21 to June 2, 2026. Continued the December 2025 trajectory of universal E-E-A-T enforcement.
 - **March 2026 Core Update**: Completed April 8, 2026 (rollout March 27 to April 8).
 
 ## WebMCP (Emerging Standard)
 
-**Status**: Chrome 149 origin trial (sign-up open June 9, 2026). Early-stage standard for agent-friendly web pages.
+**Status**: origin trial (sign-up opened June 9, 2026, starting in Chrome 149); Lighthouse's WebMCP audits need Chrome 150 or later and the trial. Early-stage proposed standard that lets a page expose its forms and actions to AI agents as tools, either declared in HTML or registered in JavaScript.
 
-Three shipped Lighthouse audits:
-- `registered-webmcp-tools`: checks if the page declares MCP tools
-- `forms-missing-declarative-webmcp`: flags forms that lack declarative WebMCP equivalents
+Three Lighthouse audits in the Agentic Browsing category (ids as of 13.9.0; see the table above):
+- `webmcp-registered-tools`: lists the tools the page registers; warns above 40
+- `webmcp-form-coverage`: flags forms without declarative WebMCP annotations
 - `webmcp-schema-validity`: validates WebMCP schema correctness
+
+Old ids `registered-webmcp-tools` and `forms-missing-declarative-webmcp` no longer exist.
 
 Not yet required for SEO. Monitor as an emerging signal for agent-era web development.
 

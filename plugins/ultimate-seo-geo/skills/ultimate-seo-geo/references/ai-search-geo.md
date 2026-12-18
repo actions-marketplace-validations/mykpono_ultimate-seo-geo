@@ -33,7 +33,7 @@ Google's [Optimizing your website for generative AI features on Google Search](h
 - **Eligibility:** the page must be indexed and eligible to show a snippet, and the guide says the site must be included in the "Search generative AI features" setting in Search Console. Indexing and serving are not guaranteed.
 - **What it asks for:** non-commodity content (a distinct point of view, first-hand experience, expert takes), crawlable and indexable pages, semantic HTML, sound JavaScript SEO, less duplicate content, supporting images and video, Merchant Center feeds for retailers and a Business Profile for local businesses.
 - **What it warns against:** inauthentic "mentions" across the web, tools that promise ranking success or claim internal Google metrics, and pages made at scale for fan-out queries (scaled content abuse; see § 19 rule 10c).
-- **Measurement:** the Search Console Generative AI performance report (AI features in Search and Discover). It has no API; see `references/analytics-reporting.md`.
+- **Measurement:** the Search Console Generative AI performance report (AI features in Search and Discover): clicks, impressions, CTR via `gsc_query.py --generative-ai`; see `references/analytics-reporting.md`.
 
 When a third-party claim about Google AI features conflicts with this page, the page wins.
 
@@ -417,13 +417,13 @@ Content with multi-modal elements sees **156% higher AI selection rates**.
 - Semantic completeness (r=0.89): self-contained sections score 4.2× more citations
 - **Top Stories carousel inside AI Overviews** (live July 17, 2026, US mobile) surfaces the searcher's preferred sources on developing-news queries — see § Preferred Sources below
 
-### Preferred Sources — the one reader-controlled lever inside AI answers
+### Preferred Sources (Favorites from Dec 1, 2026) — the reader-controlled lever inside AI answers
 
 **Why this matters now.** On **July 17, 2026** the Top Stories carousel went live *inside* AI Overviews
 (US, mobile) for developing-news queries, and it surfaces each searcher's **preferred sources**. That
 changed preferred sources from a Top Stories nicety into a direct AI-answer visibility lever — the only
-one where the *reader*, not the ranking system, decides a publisher gets shown. Google documented a
-custom interactive button for it on **August 20, 2026**.
+one where the *reader*, not the ranking system, decides a publisher gets shown. On **Dec 1, 2026** Google
+merged it with Discover follows as **Favorites**; the old button attribute still works.
 
 **Who this is for.** News and publisher sites producing timely, dated content. It is **not** a general
 recommendation — on a site that never appears in Top Stories there is nothing to opt into, and raising
@@ -443,7 +443,7 @@ migration decision (§ 20), not a quick win.
 **Implementation — recommended (auto-translated button, two lines):**
 ```html
 <script async src="https://news.google.com/swg/js/v1/publisher.js"></script>
-<div google-add-preferred-source-btn></div>
+<div google-favorites-btn data-label="source"></div>  <!-- source, creator or default -->
 ```
 
 **Advanced:** import the ES module or use the script callback to trigger the flow from custom UI, when
@@ -451,13 +451,11 @@ the default button does not fit the design system.
 
 **Deeplink** (no JavaScript — use where scripts are constrained, e.g. AMP or an email footer):
 ```
-https://www.google.com/preferences/source?q=https://www.example.com/
+https://www.google.com/preferences/favorites?q=https://www.example.com/
 ```
 
-**Placement.** The button converts where reader intent already exists: article footers, the newsletter
-signup module, and the "thanks for reading" slot. A sitewide header button placed before the reader has
-read anything converts poorly. Users are returned to their previous location after selecting, so it is
-safe mid-article.
+**Placement.** Where reader intent exists: article footers, the newsletter module, "thanks for reading".
+A sitewide header button converts poorly. Readers return to where they were, so it is safe mid-article.
 
 **How to audit it:** `scripts/preferred_sources_checker.py <url>` detects all three integration routes
 and reports host-level eligibility. Reported at Info severity — its absence is a missed opportunity,
@@ -607,19 +605,19 @@ Empirical data from Princeton's Generative Engine Optimization study on specific
 
 ## Content Type Citation Share
 
-Which content types get cited most by AI systems:
+Which content types get cited most by AI systems. Rough, unsourced.
 
 | Content Type | Citation Share | Why AI Cites It |
 |---|---|---|
 | **Comparison articles** | ~33% | Structured, balanced, high-intent queries |
 | **Definitive guides** | ~15% | Comprehensive, authoritative single source |
 | **Original research/data** | ~12% | Unique, citable statistics unavailable elsewhere |
-| **Best-of / listicles** | ~10% | Clear structure, entity-rich, commercial intent |
+| **Best-of / listicles** | ~10%, falling | Self-ranking vendor lists lost citations, Dec 2026 (§ 19 rule 10c) |
 | **Product pages** | ~10% | Specific details AI can extract and attribute |
 | **How-to guides** | ~8% | Step-by-step structure matches procedural queries |
 | **Opinion / analysis** | ~10% | Expert perspective, quotable conclusions |
 
-**Implication**: If you only create one new content type for GEO, create a comparison article — they receive 1/3 of all AI citations.
+**Implication**: If you create only one new GEO content type, make it a fair comparison article.
 
 ---
 
@@ -640,7 +638,7 @@ Track whether AI systems are citing your content:
 
 A single check that shows a competitor and not the site proves nothing either way. Measure citation as a rate over repeated runs, with a margin of error.
 
-1. **Fix a prompt set** of 10–30 prompts, written the way users ask (category, comparison, problem and brand intents), not bare keywords. Keep it unchanged between measurements.
+1. **Fix a prompt set** of 10–30 prompts, written the way users ask (category, comparison, problem and brand intents), not bare keywords. Build it from real buyer questions and the five brand-check prompts: `references/geo-aeo-playbook.md` (Q1–Q3, P1). Keep it unchanged between measurements.
 2. **Pick the engines** the audience uses (ChatGPT with search, Perplexity, Google AI Mode / AI Overviews, Copilot, Claude), and note location and search mode.
 3. **Run each prompt at least 5 times per engine**, each in a fresh session (logged out or history off).
 4. **Record every run**:
